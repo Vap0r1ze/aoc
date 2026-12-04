@@ -2,7 +2,8 @@
   "name": "aoc",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "devDependencies": {
-    "@types/node": "18"
+    "@types/node": "^26.6.11"
   }
 }
