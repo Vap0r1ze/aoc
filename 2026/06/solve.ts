@@ -37,7 +37,15 @@ function markSquare(corner: string, pos: Point): string | null {
     const toCommit: typeof coords = {}
     toCommit[corner] = pos
     let stepSize = [-1, 0]
-    let current: string | null = neighborsMap[corner].filter((light) => coords[light] == null)[0] ?? null
+    let edges = neighborsMap[corner].filter((light) => coords[light] == null)
+    if (pos[0] !== 0 && pos[1] !== 0) {
+        edges = edges.filter((light) => neighborsMap[light].some((neighbor) => (
+            coords[neighbor] != null &&
+            coords[neighbor][0] === pos[0] - 1 &&
+            coords[neighbor][1] === pos[1] + 1
+        )))
+    }
+    let current: string | null = edges[0] ?? null
     let last = corner
     while (current !== null) {
         if (neighborsMap[last].filter((light) => coords[light] == null).length === 2) {
@@ -73,8 +81,6 @@ do {
     i++
 } while (currentCorner !== null)
 
-writeFileSync('output.txt', Array.from({ length: gridSize }, (_, x) => Array.from({ length: gridSize }, (_, y) => (Object.keys(coords).find((light) => coords[light][0] === x && coords[light][1] === y) ?? ' ').padEnd(5, ' '))).map((line) => line.join('')).join('\n'))
-
 const fixedPoints = [
     { light: '1', pos: [47, 30] },
     { light: '2', pos: [29, 59] },
@@ -83,8 +89,6 @@ const fixedPoints = [
     // { light: '2', pos: [10, 22] },
     // { light: '3', pos: [12, 20] },
 ]
-
-console.log(coords['1'], coords['2'], coords['3'])
 
 const apply = ([x, y]: Point, [[a, b], [c, d]]: Matrix): Point => [a*x + b*y, c*x + d*y]
 const translate = ([x, y]: Point, [a, b]: Point): Point => [x + a, y + b]
@@ -117,6 +121,3 @@ for (const [light, pos] of Object.entries(coords)) {
 }
 
 console.log('Part 2:', coords['2026'])
-
-// // console.log(coords['7'])
-// // console.log(Array.from({ length: gridSize }, (_, x) => Array.from({ length: gridSize }, (_, y) => Object.keys(coords).find((light) => coords[light][0] === x && coords[light][1] === y) ?? ' ')).map((line) => line.join('')).join('\n'))
